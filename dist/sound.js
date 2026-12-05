@@ -1,11 +1,13 @@
-// Visitor-initiated playback of the exact YouTube video selected by the owner.
-const button=document.querySelector('#sound');
-const label=button.querySelector('.sound-label');
-const panel=document.createElement('section');
-panel.id='soundtrack-panel';panel.hidden=true;panel.setAttribute('aria-label','Portfolio soundtrack');
-panel.innerHTML='<div class="soundtrack-heading"><span>THE SOUNDTRACK</span><button type="button" aria-label="Close soundtrack and stop playback">×</button></div><div class="soundtrack-player"></div><p>Press play to listen while you explore.</p><a href="https://www.youtube.com/watch?v=EKQKi580xzg" target="_blank" rel="noopener">Listen on YouTube ↗</a>';
-document.body.append(panel);
-button.setAttribute('aria-controls',panel.id);button.removeAttribute('aria-pressed');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open soundtrack player');label.textContent='Soundtrack';
-function close(){panel.hidden=true;panel.querySelector('.soundtrack-player').replaceChildren();button.setAttribute('aria-expanded','false');button.focus();}
-function open(){const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/EKQKi580xzg?playsinline=1&rel=0&loop=1&playlist=EKQKi580xzg';iframe.title='Selected portfolio soundtrack on YouTube';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allowFullscreen=true;panel.querySelector('.soundtrack-player').replaceChildren(iframe);panel.hidden=false;button.setAttribute('aria-expanded','true');panel.querySelector('button').focus();}
-button.addEventListener('click',()=>panel.hidden?open():close());panel.querySelector('button').addEventListener('click',close);panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
+// Native audio: attempt arrival playback; respect browser autoplay and saved mute.
+const button=document.querySelector('#sound'),label=button.querySelector('.sound-label');
+const track=document.createElement('audio');track.id='cinematic-audio';track.src='assets/audio/keatings-triumph.ogg';track.preload='metadata';track.loop=true;track.volume=.45;track.hidden=true;document.body.append(track);
+let wanted=true,pending=false,version=0;try{wanted=localStorage.getItem('portfolio-sound')!=='off';}catch{}
+button.removeAttribute('aria-expanded');button.removeAttribute('aria-controls');
+function update(){const playing=!track.paused&&!track.ended;button.setAttribute('aria-pressed',String(playing));button.setAttribute('aria-label',playing?'Turn music off':'Turn music on');label.textContent=playing?'Sound on':'Sound off';button.title=pending?'Music starts on your first click or tap':playing?'Turn music off':'Turn music on';}
+function save(){try{localStorage.setItem('portfolio-sound',wanted?'on':'off');}catch{}}
+async function start(){if(!wanted||document.hidden)return;const token=++version;try{await track.play();if(token!==version||!wanted){track.pause();return;}pending=false;}catch(e){if(token===version)pending=e.name==='NotAllowedError';}update();}
+button.addEventListener('click',()=>{if(!track.paused){wanted=false;pending=false;version++;track.pause();}else{wanted=true;start();}save();update();});
+function firstGesture(e){if(e.target.closest?.('#sound'))return;if(wanted&&pending)start();}
+document.addEventListener('click',firstGesture);document.addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta','Escape'].includes(e.key))firstGesture(e);});
+track.addEventListener('playing',update);track.addEventListener('pause',update);track.addEventListener('error',()=>{pending=false;update();label.textContent='Sound unavailable';});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){version++;track.pause();}else if(wanted)start();});addEventListener('pagehide',()=>{version++;track.pause();});update();if(wanted)start();
