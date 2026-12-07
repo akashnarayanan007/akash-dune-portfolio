@@ -1,0 +1,20 @@
+.spice-current{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;mix-blend-mode:screen;opacity:.65}
+.kinetic-card{transition:opacity .8s var(--reveal-delay,0ms),translate 1s cubic-bezier(.16,1,.3,1) var(--reveal-delay,0ms),rotate .5s;opacity:1;translate:0}
+.kinetic-card:not(.kinetic-visible){opacity:0;translate:0 35px}
+.project-art{perspective:1000px;rotate:x var(--tilt-x,0deg)}
+.project-art .project-cover{transform:perspective(1000px) rotateY(var(--tilt-y,0deg)) scale(1.03);transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.project-art:hover .project-cover{transform:perspective(1000px) rotateY(var(--tilt-y,0deg)) scale(1.075)}
+.cinema-veil{position:absolute;inset:-20%;z-index:1;pointer-events:none;opacity:.3;background:repeating-linear-gradient(112deg,transparent 0 15%,#ecd4a40b 19%,transparent 25% 39%);mix-blend-mode:screen;animation:veil-drift 28s ease-in-out infinite alternate}
+.film-stage:not(.ambient-active) .cinema-veil{animation-play-state:paused}
+.finale-film .cinema-veil{background:radial-gradient(ellipse at 50% 52%,#e9b85b24,transparent 52%);opacity:calc(.12 + var(--arrival,0)*.5);animation:veil-breathe 14s ease-in-out infinite alternate}
+.film-caption p:first-child{translate:calc((1 - var(--caption-opacity,0))*-45px) 0;transition:translate .15s linear}.film-caption p:last-child{translate:calc((1 - var(--caption-opacity,0))*45px) 0;transition:translate .15s linear}
+.finale-title h2{filter:blur(calc((1 - var(--closing-opacity,0))*9px));letter-spacing:calc(-.05em + (1 - var(--closing-opacity,0))*.035em)}
+.film-word{filter:blur(calc((1 - var(--title-opacity,1))*5px))}
+.horizon .horizon-scenery{animation:horizon-breathe 32s ease-in-out infinite alternate}.horizon .email{background:linear-gradient(100deg,#b9a589 10%,#fff3d1 35%,#b9a589 60%);background-size:250% 100%;background-clip:text;color:transparent;animation:contact-glint 12s ease-in-out infinite}
+@keyframes veil-drift{from{transform:translate3d(-4%,0,0) rotate(-2deg)}to{transform:translate3d(4%,0,0) rotate(2deg)}}
+@keyframes veil-breathe{from{transform:scale(.9)}to{transform:scale(1.15)}}
+@keyframes horizon-breathe{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes contact-glint{0%,25%{background-position:100% 0}75%,100%{background-position:0 0}}
+body.still .spice-current{display:none}body.still .kinetic-card{opacity:1;translate:0;rotate:none}body.still .film-word,body.still .finale-title h2{filter:none}body.still .film-caption p{translate:0}body.still .project-art .project-cover{transform:none}
+@media(prefers-reduced-motion:reduce){.spice-current,.cinema-veil{display:none}.kinetic-card{opacity:1!important;translate:0!important;rotate:none!important}.film-word,.finale-title h2{filter:none!important}.film-caption p{translate:0!important}.project-art .project-cover{transform:none!important}}
+@media(max-width:700px){.spice-current{opacity:.4}.cinema-veil{animation:none}.kinetic-card:not(.kinetic-visible){translate:0 18px}}
